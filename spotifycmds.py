@@ -270,6 +270,7 @@ async def spotifyHost(interaction: discord.Interaction):
         hostEmbed.add_field(name="Length", value="None", inline=True)
         hostEmbed.add_field(name="Next Up", value="None", inline=False)
         hostEmbed.add_field(name="Queue", value="None", inline=False)
+        hostEmbed.add_field(name="Spotify Queue", value="None", inline=False)
 
         hostSessionMsg = await channel.send(embed=hostEmbed, view=hostView)
 

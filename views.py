@@ -72,6 +72,28 @@ class spotifyHostView(View):
                 self.locked = True
 
                 count = 0
+
+                # get spotify real queue
+                spotifyQueue = await getSpotifyQueue(
+                    userId = self.hostId,
+                    token = await userTokenById(self.hostId)
+                )
+
+                spotifyQueueSongList = []
+                for index, song in enumerate(spotifyQueue):
+                    spotifyQueueSongNode = SongNode(name=song["name"], uri=song["uri"], artists=song["artists"])                
+                    currentSongName = str(index) + ". " + await spotifyQueueSongNode.getSongName()
+                    currentArtists = await spotifyQueueSongNode.getArtistsString()
+                    currentSongName += " by " + currentArtists
+                    spotifyQueueSongList.append(currentSongName)
+                    if(index == 4):
+                        break
+
+                spotifyQueueString = ""
+                for song in spotifyQueueSongList:
+                    spotifyQueueString += song + "\n"
+
+                # end spotify real queue
                 
                 currentlyPlayingObject = await getCurrentlyPlaying(userId=self.hostId)        
                 if("item" not in currentlyPlayingObject.keys()):
@@ -148,7 +170,12 @@ class spotifyHostView(View):
                         if(self.shuffledSongList is None):
                             songQueueString = None
                         embed.set_field_at(index=index, name="Queue", value=songQueueString, inline=False)
-                        break
+                        # break
+                    
+                    if(field.name == "Spotify Queue"):
+                        embed.set_field_at(index=index, name="Spotify Queue", value=spotifyQueueString, inline=False)
+                        # break                    
+
                 self.locked = False
                 await message.edit(embed=embed, view=self)
             except Exception as e:
